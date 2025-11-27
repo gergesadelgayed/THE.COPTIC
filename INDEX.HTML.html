@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="description" content="منصة حجز وإدارة مؤتمرات — تصميم عصري أزرق، حجز سريع، تذاكر PDF، ودعم محلي.">
+
+  <title>منصة حجز المؤتمرات — إدارة وحجز الفعاليات</title>
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <!-- Arcade Hacker Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+  <style>
+    :root{ --primary:#1e4fff; --primary-dark:#1539c7; --bg:#f4f8ff; --muted:#51617a; --card-bg:#fff; --text:#0f1b3d; --glass: rgba(255,255,255,0.7);} 
+    [data-theme="dark"]{ --bg:#071028; --card-bg:rgba(10,20,30,0.7); --text:#e6eef6; --muted:#9fb4c9; --glass: rgba(7,16,40,0.5);} 
+    *{box-sizing:border-box} body{ background:linear-gradient(180deg,var(--bg),#eaf2ff); color:var(--text); font-family:Inter,Segoe UI,Tahoma,Arial; margin:0; -webkit-font-smoothing:antialiased; }
+    header{ padding:14px 0; border-bottom:1px solid rgba(0,0,0,0.04); backdrop-filter: blur(6px); }
+    .brand{ display:flex; gap:12px; align-items:center; color:var(--primary-dark); font-weight:800; }
+    .card{ background:var(--card-bg); border:none; border-radius:12px; box-shadow:0 10px 30px rgba(16,24,40,0.06); }
+    .btn-primary{ background:linear-gradient(90deg,var(--primary),var(--primary-dark)); color:#fff; border:none; }
+    .event-thumb{ width:100%; height:160px; object-fit:cover; border-radius:10px; background:#eee; display:block; }
+    .badge-cap{ background:#eef6ff; color:var(--primary-dark); padding:.25rem .5rem; border-radius:.5rem; font-weight:700; }
+    .muted-small{ color:var(--muted); font-size:13px; }
+    .tag{ background:#eef6ff; padding:.18rem .45rem; border-radius:.5rem; color:var(--primary-dark); font-weight:700; font-size:12px; }
+    .floating-whatsapp{ position:fixed; bottom:22px; right:22px; left:auto; z-index:1050; border-radius:50%; width:60px; height:60px; display:flex; align-items:center; justify-content:center; background:linear-gradient(90deg,#25D366,#12a554); color:#fff; font-size:24px; box-shadow:0 8px 24px rgba(16,24,40,0.18); text-decoration:none; }
+    .floating-whatsapp small{ display:block; font-size:10px; line-height:1; text-align:center; margin-top:2px; }
+
+    /* improved countdown */
+    .countdown-box{ padding:10px; border-radius:10px; background:linear-gradient(90deg, rgba(30,79,255,0.06), rgba(21,57,199,0.03)); }
+    .progress-heat{ height:8px; background:linear-gradient(90deg, rgba(0,0,0,0.05), rgba(0,0,0,0.02)); border-radius:6px; overflow:hidden; }
+    .progress-heat > div{ height:8px; background:linear-gradient(90deg,var(--primary),var(--primary-dark)); width:0%; transition:width .8s ease; }
+
+    /* calendar grid tweaks */
+    .cal-day{ min-height:92px; padding:8px; border-radius:8px; border:1px dashed rgba(0,0,0,0.03); background:var(--glass); }
+
+    /* subtle animations */
+    .fade-in{ animation:fadeIn .45s ease both; } @keyframes fadeIn{ from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none} }
+    .fade-up{ animation: fadeUp 0.6s ease both; } @keyframes fadeUp{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;} }
+
+    /* admin panel animations & neon mode */
+    .admin-panel{opacity:0; transform:translateY(10px); transition:all .35s cubic-bezier(.2,.9,.25,1); }
+    .admin-panel.show{opacity:1; transform:translateY(0); }
+    .admin-panel .card{ transition: transform .18s ease, box-shadow .18s ease; }
+    .admin-panel .card:hover{ transform: translateY(-4px); box-shadow:0 18px 40px rgba(16,24,40,0.08); }
+
+    /* Hacker neon theme */
+    body.neon { background: linear-gradient(180deg,#00110a,#02120a); color:#bfffbf; }
+    body.neon .card { background: rgba(0,0,0,0.45); border:1px solid rgba(57,255,20,0.07); box-shadow: 0 6px 30px rgba(0,0,0,0.6); }
+    body.neon a#madeBy { color:#39ff14; text-shadow:0 0 8px rgba(57,255,20,0.22); }
+    body.neon .event-thumb { filter: contrast(1.05) saturate(1.05); border:1px solid rgba(57,255,20,0.04); }
+    body.neon .badge-cap, body.neon .tag { background: rgba(57,255,20,0.06); color:#bfffbf; }
+
+    /* accessibility */
+    :focus{ outline:3px solid rgba(30,79,255,0.18); outline-offset:2px; }
+    @media (max-width:991px){ .event-thumb{ height:140px; } .chat-box{ right:12px; width:88%; } }
+
+    /* Utility: visible on keyboard focus */
+    .visually-hidden-focusable { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+    .visually-hidden-focusable:focus, .visually-hidden-focusable:active { position: static; width: auto; height: auto; left: auto; clip: auto; margin: 8px; z-index: 9999; background:#fff; padding:8px 12px; border-radius:6px; box-shadow:0 8px 30px rgba(16,24,40,0.12); color:var(--primary-dark); }
+    a.floating-whatsapp[aria-label]{ box-shadow: 0 8px 24px rgba(37,211,102,0.12); transition: transform .15s ease; }
+    a.floating-whatsapp:hover{ transform: translateY(-4px) scale(1.03); }
+
+    footer{ padding:18px 0; border-top:1px solid rgba(0,0,0,0.04); margin-top:28px; }
+    footer .made-center{ text-align:center; display:block; width:100%; margin-top:6px; font-weight:700; }
+
+    /* Hacker arcade font for 'Made by' */
+    .hacker-font { font-family:'Press Start 2P', monospace; font-size:12px; color:#be0bf5; text-shadow:0 0 6px #00ff00; }
+    /* visually hide but keep accessible for screen readers and keyboard (hidden but focusable) */
+    .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0 0 0 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    /* Verse box */
+    #serviceVerse {
+      background:#007599;
+      padding:12px;
+      border-radius:8px;
+      text-align:center;
+      font-weight:700;
+      margin:12px auto;
+      color: #d4af37;
+      max-width:980px;
+      font-size:15px;
+    }
+
+  </style>
+</head>
+<body>
+<a id="skipLink" class="visually-hidden-focusable" href="#maincontent">تخطي إلى المحتوى</a>
+
+  <header class="container d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center gap-3">
+      <div class="brand" aria-hidden="false"><span style="font-size:22px;color:var(--primary)">✦</span>
+        <div>
+          <div style="font-size:18px" id="brandTitle">منصة حجز المؤتمرات</div>
+          <div class="muted-small">منصة متطورة لإدارة وحجز المؤتمرات</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 align-items-center">
+      <select id="langSelect" class="form-select form-select-sm" style="width:110px" aria-label="اختر اللغة">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+      </select>
+      <button id="darkToggle" class="btn btn-sm btn-outline-secondary" aria-pressed="false"><i class="bi bi-moon-stars"></i> وضع</button>
+      <button id="btnLogin" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#authModal" aria-haspopup="dialog"><i class="bi bi-person"></i> <span id="loginLabel">دخول</span></button>
+    </div>
+  </header>
+
+  <!-- RANDOM SERVICE VERSE BOX (shows random verse each page load) -->
+  <div id="serviceVerse" role="region" aria-live="polite">تحميل...</div>
+
+  <main id="maincontent" class="container my-4">
+    <div class="row g-4">
+      <section class="col-12 col-lg-8">
+        <div class="card p-3 mb-3 fade-in" role="region" aria-label="الأحداث">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <h4 class="mb-0" style="color:var(--primary-dark)" id="eventsTitle">الأحداث القادمة</h4>
+              <div class="small-muted" id="eventsSubtitle">ابحث، صفّ، وحجز بكل سهولة</div>
+            </div>
+            <div class="d-flex gap-2">
+              <input id="searchInput" class="form-control form-control-sm" placeholder="ابحث باسم الحدث..." style="min-width:220px" aria-label="بحث عن حدث">
+              <select id="sortSelect" class="form-select form-select-sm" style="width:160px" aria-label="ترتيب الأحداث">
+                <option value="date">ترتيب حسب التاريخ</option>
+                <option value="remaining">ترتيب حسب المتبقي</option>
+                <option value="price_desc">السعر تنازلي</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="nextEventCountdown" class="countdown-box mb-3 d-flex justify-content-between align-items-center" role="status" aria-live="polite">
+            <div id="countdownText">⏳ تحميل العد التنازلي...</div>
+            <div style="width:50%;">
+              <div class="progress-heat" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="countdownProgress" style="width:0%"></div></div>
+            </div>
+          </div>
+
+          <div id="eventsGrid" class="row g-3 mt-2" aria-live="polite"></div>
+        </div>
+
+        <div class="card p-3 mb-3 fade-in" id="galleryCard">
+          <div class="card-body">
+            <h6 style="color:var(--primary-dark)" id="galleryTitle">معرض الصور</h6>
+            <div class="row g-2 gallery" id="galleryGrid" aria-live="polite"></div>
+          </div>
+        </div>
+
+        <div class="card p-3 fade-in">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h6 style="color:var(--primary-dark)" id="calTitleLabel">التقويم</h6>
+              <div>
+                <button id="calPrev" class="btn btn-sm btn-outline-secondary" aria-label="الشهر السابق"><i class="bi bi-chevron-left"></i></button>
+                <span id="calTitle" class="mx-2 small-muted" aria-live="polite"></span>
+                <button id="calNext" class="btn btn-sm btn-outline-secondary" aria-label="الشهر التالي"><i class="bi bi-chevron-right"></i></button>
+              </div>
+            </div>
+            <div id="calendarGrid" class="row g-2" role="grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="col-12 col-lg-4">
+        <div class="card p-3 mb-3 fade-in">
+          <div class="card-body">
+            <h5 style="color:var(--primary-dark)"><i class="bi bi-ticket-perforated"></i> <span id="bookingTitle">احجز حضور مؤتمر</span></h5>
+            <form id="bookingForm" class="row g-2" aria-label="نموذج الحجز" method="post" action="#">
+              <div class="col-12">
+                <label class="form-label">اختر المؤتمر <span class="text-danger">*</span></label>
+                <select id="selectEvent" class="form-select" required aria-required="true"></select>
+              </div>
+              <div class="col-12"><label class="form-label">الاسم الكامل <span class="text-danger">*</span></label><input id="bk_name" class="form-control" required></div>
+              <div class="col-12"><label class="form-label">الهاتف <span class="text-danger">*</span></label><input id="bk_phone" class="form-control" type="tel" required></div>
+
+              <div class="col-12"><button class="btn btn-primary w-100" type="submit"><i class="bi bi-cart-check"></i> <span id="bookNowLabel">احجز الآن</span></button></div>
+            </form>
+            <p class="muted-small mt-2">بعد الحجز ستظهر لك تذكرة قابلة للتحميل وإرسال إشعار.</p>
+          </div>
+        </div>
+
+        <div class="card p-3 mb-3 fade-in" id="quickRegisterCard" aria-live="polite">
+          <div class="card-body">
+            <h6 style="color:var(--primary-dark)">انضم لقائمة الأعضاء</h6>
+            <form id="quickRegister" class="row g-2" aria-label="تسجيل سريع">
+              <div class="col-12"><input id="qr_name" class="form-control" placeholder="الاسم الكامل" required></div>
+              <div class="col-12"><input id="qr_phone" class="form-control" placeholder="الهاتف" required></div>
+              <div class="col-12"><button class="btn btn-primary w-100" type="submit">انضم الآن</button></div>
+            </form>
+            <p class="muted-small mt-2">ستتم إضافتك إلى قائمة الأعضاء وسيصلك إشعار عند فتح التسجيل للفعاليات.</p>
+          </div>
+        </div>
+
+
+        <div class="card p-3 admin-panel fade-in">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+              <h6 style="color:var(--primary-dark)">لوحة الأدمن</h6>
+              <div>
+                <button id="toggleNeon" class="btn btn-sm btn-outline-success" title="Hacker Neon Mode"><i class="bi bi-lightning-charge"></i> نيـون</button>
+              </div>
+            </div>
+
+            <form id="adminLogin" class="row g-2 mb-2" aria-label="تسجيل أدمن">
+              <div class="col-6"><input id="adminName" class="form-control" placeholder="اسم المستخدم" required></div>
+              <div class="col-6"><input id="adminPass" class="form-control" placeholder="كلمة المرور" type="password" required></div>
+              <div class="col-12"><button class="btn btn-outline-primary w-100" type="submit"><i class="bi bi-lock"></i> دخول</button></div>
+            </form>
+
+            <div id="adminPanel" class="d-none">
+              <div class="mb-2">
+                <h6 class="mb-1">إحصائيات</h6>
+                <canvas id="statsChart" height="120"></canvas>
+              </div>
+
+              <hr>
+              <div class="mb-2">
+                <h6 class="mb-1">إدارة الفعاليات</h6>
+                <div class="mb-2">
+                  <label class="form-label">عنوان الحدث</label>
+                  <input id="ev_title" class="form-control form-control-sm" placeholder="مثلاً: مؤتمر الشبيبة">
+                  <label class="form-label mt-2">التاريخ والوقت</label>
+                  <input id="ev_datetime" class="form-control form-control-sm" type="datetime-local">
+                  <label class="form-label mt-2">سعة المقاعد</label>
+                  <input id="ev_capacity" class="form-control form-control-sm" type="number" min="1" value="50">
+                  <label class="form-label mt-2">سعر التذكرة (جنيه)</label>
+                  <input id="ev_price" class="form-control form-control-sm" type="number" min="0" value="0">
+                  <label class="form-label mt-2">رابط صورة الغلاف (اختياري)</label>
+                  <input id="ev_image" class="form-control form-control-sm" placeholder="رابط صورة">
+                  <label class="form-label mt-2">وصف قصير</label>
+                  <textarea id="ev_desc" class="form-control form-control-sm" rows="2"></textarea>
+                  <div class="d-flex gap-2 mt-2">
+                    <button id="addEventBtn" class="btn btn-sm btn-success"><i class="bi bi-plus-circle"></i> إضافة حدث</button>
+                    <button id="clearEventsBtn" class="btn btn-sm btn-danger"><i class="bi bi-trash"></i> حذف جميع الأحداث</button>
+                  </div>
+                </div>
+              </div>
+
+              <hr class="gold-hr">
+
+              <div class="mb-2">
+                <h6 class="mb-1">قوائم الحجوزات</h6>
+                <div class="d-flex gap-1 mb-2">
+                  <select id="exportEventSelect" class="form-select form-select-sm"></select>
+                  <button id="exportCsvBtn" class="btn btn-sm btn-success"><i class="bi bi-download"></i> تصدير CSV</button>
+                </div>
+                <div class="d-flex gap-1">
+                  <button id="clearBookingsBtn" class="btn btn-sm btn-danger">مسح كل الحجوزات</button>
+                  <button id="logoutBtn" class="btn btn-sm btn-secondary ms-1">خروج</button>
+                </div>
+              </div>
+
+              <div id="adminLists" style="max-height:240px; overflow:auto;"></div>
+            </div>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <!-- Removed WhatsApp floating button as requested -->
+
+  <footer>
+    <div class="container">
+      <p class="mb-0 text-center">منصة حجز المؤتمرات — إدارة وحجز الفعاليات</p>
+      <p class="muted-small mt-1 made-center"><a id="madeBy" class="hacker-font" href="https://wa.me/201225346232?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A9%20%D8%8C%20%D9%84%D8%AF%D9%8A%20%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9" target="_blank" rel="noopener" aria-label="تواصل عبر واتساب 01225346232">Made by: Gerges Adel</a></p>
+    </div>
+  </footer>
+
+  <!-- Modals -->
+  <div class="modal fade" id="authModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h6 class="modal-title">حساب المستخدم</h6><button data-bs-dismiss="modal" class="btn-close" aria-label="إغلاق"></button></div>
+        <div class="modal-body">
+          <div id="authTabs">
+            <ul class="nav nav-tabs mb-2" role="tablist"><li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabLogin">دخول</button></li></ul>
+            <div class="tab-content">
+              <div class="tab-pane fade show active" id="tabLogin" role="tabpanel">
+                <form id="loginForm">
+                  <div class="mb-2"><input id="login_email" class="form-control" placeholder="الهاتف أو الإيميل" required aria-label="هاتف أو إيميل"></div>
+                  <div class="mb-2"><input id="login_pass" class="form-control" type="password" placeholder="كلمة المرور" required aria-label="كلمة المرور"></div>
+                  <div class="d-grid"><button class="btn btn-primary" type="submit">دخول</button></div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- profile modal (added) -->
+  <div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h6 class="modal-title">حسابي</h6><button data-bs-dismiss="modal" class="btn-close" aria-label="إغلاق"></button></div>
+        <div class="modal-body" id="profileBody">
+          <!-- content populated dynamically -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ticket modal -->
+  <div class="modal fade" id="ticketModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-sm modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h6 class="modal-title">تذكرتك</h6><button data-bs-dismiss="modal" class="btn-close" aria-label="إغلاق"></button></div><div class="modal-body"><div id="ticketCard" class="p-2 card" role="document"></div><div class="mt-2 d-flex gap-2"><button id="downloadTicketBtn" class="btn btn-primary w-100">تحميل التذكرة (PDF)</button></div></div></div></div></div>
+
+  <!-- lightbox modal (added) -->
+  <div class="modal fade" id="lightboxModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-body p-0">
+          <img id="lightboxImg" src="" alt="صورة" style="width:100%;height:auto;display:block;border-radius:6px;">
+        </div>
+        <div class="modal-footer"><button data-bs-dismiss="modal" class="btn btn-sm btn-secondary">إغلاق</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- chat box -->
+  <div class="card chat-box d-none" id="chatBox" style="position:fixed;bottom:100px;right:22px;width:320px;z-index:1060;">
+    <div class="card-body p-2">
+      <div class="d-flex justify-content-between align-items-center"><strong>دعم مباشر</strong><button id="closeChat" class="btn btn-sm btn-outline-secondary" aria-label="إغلاق الدردشة">✖</button></div>
+      <div class="chat-messages my-2" id="chatMessages" style="max-height:220px;overflow:auto;"></div>
+      <form id="chatForm" class="d-flex gap-1" aria-label="نموذج الدردشة">
+        <input id="chatInput" class="form-control form-control-sm" placeholder="اكتب رسالة..." aria-label="رسالة">
+        <button class="btn btn-sm btn-primary" type="submit">إرسال</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- libs -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+
+  <script>
+  /* ------------------------------------------------------------------
+     Client script — improved + fixes (merged + modified)
+     - IndexedDB seed includes admin user (username: admin. pass: admin1289)
+     - Removed hard-coded WhatsApp floating button element; JS safely checks for its existence
+     - Added random 'service verse' display on each load
+  ------------------------------------------------------------------ */
+
+  const DB_NAME='gse_ultra_db_v2'; const DB_VERSION=2; const STORES=['users','events','bookings','messages']; let db;
+  function openDB(){ return new Promise((res,rej)=>{ const rq=indexedDB.open(DB_NAME,DB_VERSION); rq.onupgradeneeded=(e)=>{ db=e.target.result; if(!db.objectStoreNames.contains('users')) db.createObjectStore('users',{keyPath:'id'}); if(!db.objectStoreNames.contains('events')) db.createObjectStore('events',{keyPath:'id'}); if(!db.objectStoreNames.contains('bookings')) db.createObjectStore('bookings',{keyPath:'id'}); if(!db.objectStoreNames.contains('messages')) db.createObjectStore('messages',{keyPath:'id'}); }; rq.onsuccess=(e)=>{ db=e.target.result; res(db); }; rq.onerror=(e)=>rej(e); }); }
+  function txPromise(store, mode, fn){ return new Promise((res,rej)=>{ const tx=db.transaction(store,mode); const st=tx.objectStore(store); try{ const r=fn(st); tx.oncomplete=()=>res(r); tx.onerror=(ev)=>rej(ev.target.error); }catch(e){ rej(e); } }); }
+  async function addRec(store, rec){ return txPromise(store,'readwrite', st=> st.add(rec)); }
+  async function putRec(store, rec){ return txPromise(store,'readwrite', st=> st.put(rec)); }
+  async function getAll(store){ return new Promise((res,rej)=>{ const tx=db.transaction(store,'readonly'); const st=tx.objectStore(store); const rq=st.getAll(); rq.onsuccess=()=>res(rq.result||[]); rq.onerror=()=>rej(rq.error); }); }
+  async function getById(store,id){ return new Promise((res,rej)=>{ const tx=db.transaction(store,'readonly'); const st=tx.objectStore(store); const rq=st.get(id); rq.onsuccess=()=>res(rq.result); rq.onerror=()=>rej(rq.error); }); }
+  async function deleteRec(store,id){ return txPromise(store,'readwrite', st=> st.delete(id)); }
+
+  // session + auth
+  let currentUser=null; function setSession(u){ currentUser=u; localStorage.setItem('gse_user',JSON.stringify(u)); updateAuthUI(); }
+  function clearSession(){ currentUser=null; localStorage.removeItem('gse_user'); updateAuthUI(); }
+  function loadSession(){ const s=localStorage.getItem('gse_user'); if(s) currentUser=JSON.parse(s); updateAuthUI(); }
+
+  function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+  function formatDate(d){ try{ const dt=new Date(d); return dt.toLocaleString('ar-EG',{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}); }catch(e){return d;} }
+
+  // improved seeding: ensures admin. / admin1289 exists
+  async function seedIfEmpty(){
+    const evs=await getAll('events');
+    if(!evs||evs.length===0){
+      const now=Date.now();
+      const sample=[
+        { id: now+1, title:'مؤتمر الشبيبة المسيحي', datetime:new Date(now + 8*24*3600*1000).toISOString(), capacity:200, price:150, image:'https://images.unsplash.com/photo-1508669232496-4be7b04a8c8a?w=900&q=80&auto=format&fit=crop', desc:'مؤتمر للشباب مع خطب وورش.' },
+        { id: now+2, title:'ورشة الخدمة المجتمعية', datetime:new Date(now + 20*24*3600*1000).toISOString(), capacity:80, price:50, image:'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=900&q=80&auto=format&fit=crop', desc:'ورشة عمل للخدمة والمشاركة.' },
+        { id: now+3, title:'مؤتمر الأسرة', datetime:new Date(now + 40*24*3600*1000).toISOString(), capacity:150, price:100, image:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=900&q=80&auto=format&fit=crop', desc:'مؤتمر لدعم الحياة الأسرية.' }
+      ];
+      for(const s of sample) await addRec('events',s);
+    }
+    const us=await getAll('users');
+    // if no users or admin missing, create admin with exact credentials requested
+    const adminExists = (us||[]).some(u=>u.username==='admin.' || u.id==='user_admin' || u.role==='admin');
+    if(!adminExists){
+      const admin={ id:'admin.', username:'admin.', name:'Admin', phone:'', email:'', pass:'admin1289', role:'admin', createdAt:new Date().toISOString() };
+      await addRec('users',admin);
+    } else {
+      if(!(us||[]).some(u=>u.username==='admin.')){
+        const a={ id:'admin.', username:'admin.', name:'Admin', phone:'', email:'', pass:'admin1289', role:'admin', createdAt:new Date().toISOString() };
+        await addRec('users',a);
+      }
+    }
+  }
+
+  /* ---------- Renderers & UI glue (upgraded + fixes) ---------- */
+  async function renderEvents(filterText='', sort='date'){
+    const grid=document.getElementById('eventsGrid'); grid.innerHTML=''; let evs=await getAll('events'); if(!evs||evs.length===0){ grid.innerHTML='<div class="col-12"><p class="muted-small">لا توجد فعاليات حاليًا.</p></div>'; populateSelects(); renderGallery(); renderCalendar(); renderAdminLists(); return; }
+    if(filterText) evs=evs.filter(e=> (e.title||'').toLowerCase().includes(filterText.toLowerCase()));
+    const bookings=await getAll('bookings'); evs=evs.map(ev=>{ const booked=bookings.filter(b=>b.eventId==ev.id).reduce((s,b)=>s+Number(b.seats||0),0); ev.remaining=Math.max(0,(ev.capacity||0)-booked); return ev; });
+    if(sort==='date') evs.sort((a,b)=>new Date(a.datetime)-new Date(b.datetime)); else if(sort==='remaining') evs.sort((a,b)=>b.remaining-a.remaining); else if(sort==='price_desc') evs.sort((a,b)=>(b.price||0)-(a.price||0));
+
+    for(const ev of evs){ const col=document.createElement('div'); col.className='col-12 col-md-6'; const card=document.createElement('div'); card.className='card p-0 fade-up'; const img=document.createElement('img'); img.className='event-thumb'; img.loading='lazy'; img.alt=ev.title || 'Event image'; img.src=ev.image||''; const body=document.createElement('div'); body.className='p-3'; body.innerHTML=`<h5 class="mb-1">${escapeHtml(ev.title)}</h5><div class="muted-small mb-1">${formatDate(ev.datetime)}</div><div class="mb-2">${escapeHtml(ev.desc||'')}</div><div class="d-flex justify-content-between align-items-center"><div><span class="badge-cap">باقي ${ev.remaining} / ${ev.capacity} مقعد</span></div><div class="text-end"><strong>${ev.price||0} ج</strong></div></div><div class="mt-2 d-flex gap-2"><button class="btn btn-sm btn-primary book-btn" data-id="${ev.id}"><i class="bi bi-ticket"></i> احجز</button><button class="btn btn-sm btn-outline-secondary view-attendees" data-id="${ev.id}"><i class="bi bi-people"></i> الحضور</button></div>`; card.appendChild(img); card.appendChild(body); col.appendChild(card); grid.appendChild(col);
+      body.querySelector('.book-btn').addEventListener('click', function(){ document.getElementById('selectEvent').value=this.getAttribute('data-id'); document.getElementById('bk_name').focus(); window.scrollTo({top:0,behavior:'smooth'}); });
+      body.querySelector('.view-attendees').addEventListener('click', async function(){ const id=this.getAttribute('data-id'); const evId = id; const list=(await getAll('bookings')).filter(b=>String(b.eventId)===String(evId)); let txt=`قائمة الحضور لحدث: ${ev.title}\n\n`; if(!list||list.length===0) txt+='لا توجد حجوزات'; else list.forEach(b=> txt+=`${b.name} — ${b.phone} — مقاعد: ${b.seats}\n`); alert(txt); });
+    }
+
+    populateSelects(); renderCountdown(); renderCalendar(); renderGallery(); renderAdminLists();
+  }
+
+  async function populateSelects(){ const sel=document.getElementById('selectEvent'); sel.innerHTML=''; const exportSel=document.getElementById('exportEventSelect'); exportSel.innerHTML=''; const evs=await getAll('events'); if(!evs||evs.length===0){ sel.innerHTML='<option value=\"\">لا توجد فعاليات</option>'; return; } evs.sort((a,b)=>new Date(a.datetime)-new Date(b.datetime)); for(const ev of evs){ const opt=document.createElement('option'); opt.value=ev.id; opt.textContent=`${ev.title} — ${formatDate(ev.datetime)}`; sel.appendChild(opt); exportSel.appendChild(opt.cloneNode(true)); } }
+
+  // booking
+  document.getElementById('bookingForm').addEventListener('submit', async function(e){ e.preventDefault();
+    const name=document.getElementById('bk_name').value.trim(); const phone=document.getElementById('bk_phone').value.trim();
+    if(!name || !phone){ alert('اكتب الاسم ورقم الهاتف'); return; }
+    if(!/^[0-9\+\s\-]{6,20}$/.test(phone)){ alert('رقم الهاتف غير صالح'); return; }
+    const evId = document.getElementById('selectEvent').value;
+    if(!evId){ alert('اختر حدثًا'); return; }
+    const rec = { id: 'bk_'+Date.now(), eventId: evId, name, phone, seats:1, amount:0, payMethod:'none', paid:false, createdAt:new Date().toLocaleString('ar-EG') };
+    await addRec('bookings', rec);
+    const evs = await getAll('events'); const ev = evs.find(x=>String(x.id)===String(evId)) || {};
+    showTicket(ev, rec);
+    const waLink = 'https://wa.me/201225346232?text='+encodeURIComponent('تم حجزي في '+(ev.title||'')+'\nالاسم: '+rec.name+'\nالهاتف: '+rec.phone+'\nرقم الحجز: '+rec.id);
+    const waEl = document.getElementById('waBtn');
+    if(waEl) waEl.href = waLink;
+    this.reset();
+    renderEvents(document.getElementById('searchInput').value, document.getElementById('sortSelect').value);
+  });
+
+  // ********** ADMIN LOGIN & PANEL **********
+  document.getElementById('adminLogin').addEventListener('submit', async function(e){ e.preventDefault();
+    const name = document.getElementById('adminName').value.trim();
+    const pass = document.getElementById('adminPass').value;
+    if(name==='admin.' && pass==='admin1289'){
+      const adminUser = { id:'admin.', username:'admin.', name:'مدير النظام', role:'admin' };
+      setSession(adminUser);
+      const ap=document.getElementById('adminPanel'); ap.classList.remove('d-none'); ap.classList.add('show');
+      await renderAdminLists(); populateSelects();
+      alert('تم تسجيل الدخول كأدمن');
+      return;
+    }
+    const users = await getAll('users');
+    const found = (users||[]).find(u=> (u.username===name || u.id===name) && (u.pass===pass || u.password===pass) );
+    if(found && found.role==='admin'){
+      setSession({ id:found.id, username:found.username||found.id, name:found.name||found.username, role:'admin' });
+      const ap=document.getElementById('adminPanel'); ap.classList.remove('d-none'); ap.classList.add('show');
+      await renderAdminLists(); populateSelects();
+      alert('تم تسجيل الدخول كأدمن');
+    } else {
+      alert('بيانات دخول الأدمن غير صحيحة');
+    }
+  });
+
+  // admin actions
+  document.getElementById('addEventBtn').addEventListener('click', async function(e){ e.preventDefault();
+    if(!currentUser || currentUser.role!=='admin'){ alert('صلاحيات الأدمن مطلوبة'); return; }
+    const title=document.getElementById('ev_title').value.trim(); const datetime=document.getElementById('ev_datetime').value;
+    const capacity=Math.max(1, Number(document.getElementById('ev_capacity').value)||10); const price=Number(document.getElementById('ev_price').value)||0; const image=document.getElementById('ev_image').value.trim(); const desc=document.getElementById('ev_desc').value.trim();
+    if(!title||!datetime){ alert('اكتب عنوان وتاريخ الحدث'); return; }
+    const ev={ id: Date.now()+Math.floor(Math.random()*999), title, datetime:new Date(datetime).toISOString(), capacity, price, image, desc };
+    await addRec('events',ev); alert('تم إضافة الحدث (محليًا)'); document.getElementById('ev_title').value=''; document.getElementById('ev_datetime').value=''; document.getElementById('ev_desc').value=''; document.getElementById('ev_image').value=''; renderEvents();
+  });
+
+  document.getElementById('clearEventsBtn').addEventListener('click', async function(){ if(!currentUser || currentUser.role!=='admin'){ alert('صلاحيات الأدمن مطلوبة'); return; } if(!confirm('حذف جميع الأحداث؟')) return; const evs=await getAll('events'); for(const e of evs) await deleteRec('events',e.id); renderEvents(); alert('تم حذف جميع الأحداث'); });
+
+  // export CSV
+  document.getElementById('exportCsvBtn').addEventListener('click', async function(){ const evId=document.getElementById('exportEventSelect').value; if(!evId){ alert('اختر حدثًا للتصدير'); return; } const arr=(await getAll('bookings')).filter(b=>String(b.eventId)===String(evId)); if(!arr||arr.length===0){ alert('لا توجد حجوزات لهذا الحدث'); return; } const header=['id','eventId','name','phone','email','seats','amount','payMethod','paid','createdAt']; const rows=arr.map(r=>header.map(h=>`"${String(r[h]||'').replace(/"/g,'""') }"`).join(',')); const csv=[header.join(','), ...rows].join('\r\n'); const blob=new Blob(["\uFEFF"+csv],{ type:'text/csv;charset=utf-8;' }); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='bookings_event_'+evId+'.csv'; a.click(); URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('clearBookingsBtn').addEventListener('click', async function(){ if(!currentUser || currentUser.role!=='admin'){ alert('صلاحيات الأدمن مطلوبة'); return; } if(!confirm('مسح كل الحجوزات؟')) return; const bks=await getAll('bookings'); for(const b of bks) await deleteRec('bookings',b.id); renderAdminLists(); renderEvents(); alert('تم مسح الحجوزات'); });
+
+  document.getElementById('logoutBtn').addEventListener('click', function(){ const ap=document.getElementById('adminPanel'); ap.classList.remove('show'); setTimeout(()=> ap.classList.add('d-none'), 300); clearSession(); alert('تم الخروج'); });
+
+  async function renderAdminLists(){ const container=document.getElementById('adminLists'); container.innerHTML=''; const evs=await getAll('events'); const bookings=await getAll('bookings'); const evFrag=document.createElement('div'); evFrag.innerHTML='<strong>قائمة الفعاليات</strong><div class=\"mt-2\"></div>'; if(!evs||evs.length===0) evFrag.innerHTML+='<div class=\"muted-small\">لا توجد فعاليات</div>'; else{ evs.slice().reverse().forEach(ev=>{ const booked=(bookings.filter(b=>String(b.eventId)===String(ev.id)).reduce((s,b)=>s+Number(b.seats),0)); const remaining=Math.max(0,(ev.capacity||0)-booked); const d=document.createElement('div'); d.className='p-2 mb-2 border rounded'; d.innerHTML=`<div class="d-flex justify-content-between align-items-center"><div><strong>${escapeHtml(ev.title)}</strong><div class="muted-small">${formatDate(ev.datetime)} — ${ev.capacity} مقعد — متبقي ${remaining}</div></div><div><button class="btn btn-sm btn-outline-danger del-ev" data-id="${ev.id}">حذف</button></div></div>`; evFrag.querySelector('div').appendChild(d); d.querySelector('.del-ev').addEventListener('click', async function(){ if(!confirm('حذف هذا الحدث (سيحذف الحجوزات المرتبطة)؟')) return; const id=this.getAttribute('data-id'); await deleteRec('events',id); const all=await getAll('bookings'); for(const b of all.filter(x=>String(x.eventId)===String(id))) await deleteRec('bookings',b.id); renderAdminLists(); renderEvents(); populateSelects(); }); }); }
+    container.appendChild(evFrag);
+    const bFrag=document.createElement('div'); bFrag.className='mt-3'; bFrag.innerHTML='<strong>الحجوزات الأخيرة</strong><div class=\"mt-2\"></div>'; if(!bookings||bookings.length===0) bFrag.innerHTML+='<div class=\"muted-small\">لا توجد حجوزات</div>'; else{ bookings.slice().reverse().slice(0,30).forEach(b=>{ const dd=document.createElement('div'); dd.className='p-2 mb-2 border rounded'; const ev=evs.find(x=>String(x.id)===String(b.eventId)); dd.innerHTML=`<div><strong>${escapeHtml(b.name)}</strong> — ${escapeHtml(b.phone)}<div class="muted-small">${escapeHtml(ev?ev.title:'-')} • ${escapeHtml(b.seats+' مقعد')} • ${escapeHtml(b.createdAt)}</div></div>`; bFrag.querySelector('div').appendChild(dd); }); }
+    container.appendChild(bFrag);
+    // stats chart
+    try{ const ctx=document.getElementById('statsChart').getContext('2d'); if(window.statsChart) window.statsChart.destroy(); const labels=evs.map(e=>e.title); const data=evs.map(e=> bookings.filter(b=>String(b.eventId)===String(e.id)).reduce((s,b)=>s+Number(b.seats||0),0)); window.statsChart=new Chart(ctx,{ type:'bar', data:{ labels, datasets:[{ label:'حجوزات', data, tension:0.3 }] }, options:{ responsive:true, plugins:{ legend:{display:false}}, scales:{ x:{ ticks:{ maxRotation:30 } } } } }); }catch(e){ console.warn(e); }
+  }
+
+  // countdown & helpers
+  let countdownTimer=null;
+  async function renderCountdown(){ const el=document.getElementById('nextEventCountdown'); const txt=document.getElementById('countdownText'); const pr=document.getElementById('countdownProgress'); const evs=await getAll('events'); if(!evs||evs.length===0){ el.style.display='none'; return; } el.style.display='flex'; const upcoming=evs.sort((a,b)=>new Date(a.datetime)-new Date(b.datetime))[0]; function update(){ const diff=new Date(upcoming.datetime)-new Date(); if(diff<=0){ txt.textContent=`🎉 المؤتمر "${upcoming.title}" بدأ الآن!`; pr.style.width='100%'; clearInterval(countdownTimer); return; } const days=Math.floor(diff/(1000*60*60*24)); const hours=Math.floor((diff%(1000*60*60*24))/(1000*60*60)); const mins=Math.floor((diff%(1000*60*60))/(1000*60)); txt.textContent=`⏳ الوقت المتبقي حتى "${upcoming.title}": ${days} يوم و${hours} ساعة و${mins} دقيقة`; const total= Math.max(1, (new Date(upcoming.datetime)-Date.now())); const pct=Math.max(0, Math.min(100, 100 - Math.floor((total) / (1000*60*60*24*30) *100))); pr.style.width=pct+'%'; }
+    update(); if(countdownTimer) clearInterval(countdownTimer); countdownTimer=setInterval(update,60000);
+  }
+
+  // calendar
+  let calDate=new Date(); async function renderCalendar(){ const grid=document.getElementById('calendarGrid'); grid.innerHTML=''; const events=await getAll('events'); const year=calDate.getFullYear(), month=calDate.getMonth(); const first=new Date(year,month,1); const startDay=(first.getDay()+6)%7; const daysInMonth=new Date(year,month+1,0).getDate(); document.getElementById('calTitle').textContent=first.toLocaleString('ar-EG',{ month:'long', year:'numeric' }); const totalCells=42; let dayNum=1-startDay; for(let i=0;i<totalCells;i++, dayNum++){ const d=new Date(year,month,dayNum); const col=document.createElement('div'); col.className='col-2'; const box=document.createElement('div'); box.className='cal-day'; if(d.getMonth()!==month) box.style.opacity='0.35'; const header=document.createElement('div'); header.innerHTML=`<strong style="font-size:13px">${d.getDate()}</strong>`; box.appendChild(header); const dayEvents=events.filter(ev=> new Date(ev.datetime).toDateString()===d.toDateString()); for(const ev of dayEvents){ const evEl=document.createElement('div'); evEl.className='tag mt-1'; evEl.style.cursor='pointer'; evEl.textContent=ev.title; evEl.addEventListener('click', ()=>{ document.getElementById('selectEvent').value=ev.id; window.scrollTo({top:0,behavior:'smooth'}); }); box.appendChild(evEl); } col.appendChild(box); grid.appendChild(col); }
+  }
+  document.getElementById('calPrev').addEventListener('click', ()=>{ calDate.setMonth(calDate.getMonth()-1); renderCalendar(); }); document.getElementById('calNext').addEventListener('click', ()=>{ calDate.setMonth(calDate.getMonth()+1); renderCalendar(); });
+
+  // gallery
+  async function renderGallery(){ const grid=document.getElementById('galleryGrid'); grid.innerHTML=''; const evs=await getAll('events'); const imgs=evs.filter(e=>e.image).map(e=>({src:e.image,title:e.title})).slice(0,8); if(imgs.length===0){ grid.innerHTML='<div class="muted-small">لا توجد صور حالياً</div>'; return; } imgs.forEach((im,idx)=>{ const col=document.createElement('div'); col.className='col-6 col-md-3'; const img=document.createElement('img'); img.src=im.src; img.alt=im.title; img.className='w-100'; img.style.height='110px'; img.style.objectFit='cover'; img.loading='lazy'; img.addEventListener('click', ()=>{ document.getElementById('lightboxImg').src=im.src; new bootstrap.Modal(document.getElementById('lightboxModal')).show(); }); col.appendChild(img); grid.appendChild(col); }); }
+
+  // ticket generation
+  async function showTicket(ev, rec){ const ticketCard=document.getElementById('ticketCard'); ticketCard.innerHTML=`<div><strong>${escapeHtml(ev.title)}</strong></div><div class="muted-small">${formatDate(ev.datetime)}</div><div class="mt-2"><strong>${escapeHtml(rec.name)}</strong> — ${escapeHtml(rec.phone)}</div><div class="muted-small">مقاعد: ${rec.seats} — المبلغ: ${rec.amount} ج</div><div class="muted-small mt-2">رقم التذكرة: ${rec.id}</div>`; const ticketModal=new bootstrap.Modal(document.getElementById('ticketModal')); ticketModal.show(); document.getElementById('downloadTicketBtn').onclick=()=> { const { jsPDF } = window.jspdf; const doc=new jsPDF({ unit:'pt', format:'a4' }); doc.setFontSize(18); doc.text(`تذكرة حضور`, 40, 60); doc.setFontSize(14); doc.text(`الحدث: ${ev.title}`, 40, 100); doc.text(`التاريخ: ${formatDate(ev.datetime)}`, 40, 124); doc.text(`الاسم: ${rec.name}`, 40, 148); doc.text(`الهاتف: ${rec.phone}`, 40, 172); doc.text(`مقاعد: ${rec.seats}`, 40, 196); doc.text(`رقم التذكرة: ${rec.id}`, 40, 220); doc.save('ticket_'+rec.id+'.pdf'); };
+  }
+
+  // notifications
+  function notifyUser(title, body){ if(!('Notification' in window)) return; if(Notification.permission==='granted') new Notification(title,{ body }); else if(Notification.permission!=='denied'){ Notification.requestPermission().then(permission=>{ if(permission==='granted') new Notification(title,{ body }); }); } }
+
+  // auth forms (login for users)
+  document.getElementById('loginForm').addEventListener('submit', async function(e){ e.preventDefault(); const cred=document.getElementById('login_email').value.trim(); const pass=document.getElementById('login_pass').value; const users=await getAll('users'); const found=users.find(u=> (u.phone===cred||u.email===cred||u.id===cred||u.username===cred) && u.pass===pass ); if(!found){ alert('بيانات دخول غير صحيحة'); return; } setSession({ id:found.id, name:found.name||found.username, phone:found.phone, email:found.email, role:found.role }); new bootstrap.Modal(document.getElementById('authModal')).hide(); notifyUser('تم تسجيل الدخول', `مرحبًا ${found.name||found.username}`); renderEvents(); });
+
+  function updateAuthUI(){ const btn=document.getElementById('btnLogin'); const label=document.getElementById('loginLabel'); if(currentUser){ btn.innerHTML=`<i class="bi bi-person"></i> ${escapeHtml(currentUser.name||currentUser.username)}`; btn.onclick=()=>{ document.getElementById('profileBody').innerHTML=`<div><strong>${escapeHtml(currentUser.name||currentUser.username)}</strong></div><div class="muted-small">${escapeHtml(currentUser.phone||'')}</div><div class="mt-2"><button id="editProfile" class="btn btn-sm btn-outline-secondary">تعديل</button> <button id="logoutUser" class="btn btn-sm btn-danger">خروج</button></div>`; new bootstrap.Modal(document.getElementById('profileModal')).show(); document.getElementById('logoutUser').addEventListener('click', ()=>{ clearSession(); new bootstrap.Modal(document.getElementById('profileModal')).hide(); }); document.getElementById('editProfile').addEventListener('click', async ()=>{ const n=prompt('الاسم', currentUser.name||currentUser.username); if(n){ const users=await getAll('users'); const u=users.find(x=>x.id===currentUser.id); if(u){ u.name=n; await putRec('users',u); setSession(u); alert('تم التحديث'); new bootstrap.Modal(document.getElementById('profileModal')).hide(); } } }); }; } else { btn.innerHTML=`<i class="bi bi-person"></i> <span id="loginLabel">دخول</span>`; btn.onclick=()=>{ new bootstrap.Modal(document.getElementById('authModal')).show(); }; }
+  }
+
+  // chat support (local)
+  const waButtonElement = document.getElementById('waBtn'); // may be null (we intentionally removed the element); kept variable for safe checks
+  if(waButtonElement){
+    waButtonElement.addEventListener('click', function(e){ const url='https://wa.me/201225346232?text='+encodeURIComponent('مرحبا، أريد دعم حول الموقع'); this.href=url; });
+  }
+  document.getElementById('closeChat').addEventListener('click', ()=> document.getElementById('chatBox').classList.add('d-none'));
+  document.getElementById('chatForm').addEventListener('submit', async function(e){ e.preventDefault(); const txt=document.getElementById('chatInput').value.trim(); if(!txt) return; const msg={ id:'m_'+Date.now(), user: currentUser?currentUser.id:'guest', text:txt, createdAt:new Date().toLocaleString('ar-EG') }; await addRec('messages',msg); appendMessage(msg,true); document.getElementById('chatInput').value=''; setTimeout(()=> appendMessage({ id:'srv_'+Date.now(), user:'support', text:'شكرًا! سنرد عليك قريبًا.', createdAt:new Date().toLocaleString('ar-EG') }, false),800); });
+  async function appendMessage(msg,isUser){ const box=document.getElementById('chatMessages'); const el=document.createElement('div'); el.className='p-2 mb-1'; el.innerHTML=`<div class=\"small-muted\">${escapeHtml(msg.createdAt)}</div><div>${escapeHtml(msg.text)}</div>`; if(isUser) el.style.textAlign='right'; box.appendChild(el); box.scrollTop=box.scrollHeight; }
+
+  // theme button
+  const themeBtn=document.getElementById('darkToggle'); function applyTheme(t){ if(t==='dark') document.documentElement.setAttribute('data-theme','dark'); else document.documentElement.removeAttribute('data-theme'); localStorage.setItem('gse_theme',t); themeBtn.innerHTML=t==='dark'?'<i class=\"bi bi-sun-fill\"></i> وضع نهاري':'<i class=\"bi bi-moon-stars\"></i> وضع ليلي'; themeBtn.setAttribute('aria-pressed', t==='dark'); }
+  themeBtn.addEventListener('click', ()=> applyTheme(localStorage.getItem('gse_theme')==='dark'?'light':'dark'));
+
+  // Neon toggle
+  document.getElementById('toggleNeon').addEventListener('click', function(){ document.body.classList.toggle('neon'); this.classList.toggle('active'); });
+
+  // PWA SW (safe - optional)
+  async function registerSW(){ if('serviceWorker' in navigator){ try{ await navigator.serviceWorker.register('/sw.js'); console.log('SW registered'); }catch(e){ console.warn('SW failed',e); } } }
+
+  // quick register (added)
+  document.addEventListener('DOMContentLoaded', function(){
+    async function quickRegisterHandler(e){
+      e.preventDefault();
+      const name = document.getElementById('qr_name').value.trim();
+      const phone = document.getElementById('qr_phone').value.trim();
+      if(!name || !phone){ alert('الاسم والهاتف مطلوبان'); return; }
+      try{
+        if(window.indexedDB){
+          const dbReq = indexedDB.open(DB_NAME,DB_VERSION);
+          dbReq.onupgradeneeded = function(ev){ const dbu = ev.target.result; if(!dbu.objectStoreNames.contains('users')) dbu.createObjectStore('users', { keyPath: 'id' }); };
+          dbReq.onsuccess = function(ev){
+            const dbu = ev.target.result;
+            const tx = dbu.transaction('users','readwrite');
+            const store = tx.objectStore('users');
+            const id = 'u_'+Date.now();
+            store.put({ id, name, phone, createdAt: new Date().toISOString(), role: 'user' });
+            tx.oncomplete = function(){ alert('تم الاشتراك بنجاح — سنخطرك عند فتح التسجيل'); document.getElementById('quickRegister').reset(); };
+          };
+          dbReq.onerror = function(){ fallback(); };
+        } else { fallback(); }
+      } catch(err){ fallback(); }
+      function fallback(){ const list = JSON.parse(localStorage.getItem('gse_members')||'[]'); list.push({ id: 'u_'+Date.now(), name, phone, createdAt: new Date().toISOString() }); localStorage.setItem('gse_members', JSON.stringify(list)); alert('تم الاشتراك (محليًا) — سنخطرك عند فتح التسجيل'); document.getElementById('quickRegister').reset(); }
+      const wa = 'https://wa.me/201225346232?text='+encodeURIComponent('أهلاً، اسمي '+name+' — تم الاشتراك في قائمة الأعضاء. الرجاء تأكيد الاشتراك.');
+      // open wa in new tab only if user wants to confirm; commented out to respect removal
+      // window.open(wa, '_blank');
+    }
+    const qrForm = document.getElementById('quickRegister');
+    if(qrForm) qrForm.addEventListener('submit', quickRegisterHandler);
+
+    const ticketModalEl = document.getElementById('ticketModal');
+    if(ticketModalEl){
+      ticketModalEl.addEventListener('shown.bs.modal', function(){ const focusable = ticketModalEl.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex=\"-1\"])'); if(focusable) focusable.focus(); });
+    }
+  });
+
+  // init
+  (async function init(){ applyTheme(localStorage.getItem('gse_theme')||'light'); await openDB(); await seedIfEmpty(); loadSession(); renderEvents(); if(Notification && Notification.permission!=='granted' && Notification.permission!=='denied'){ try{ await Notification.requestPermission(); }catch(e){} } registerSW(); document.addEventListener('keydown', (e)=>{ if((e.key==='/'&&e.metaKey) || (e.key==='/'&&e.ctrlKey)) document.getElementById('chatBox').classList.remove('d-none'); });
+    window.addEventListener('online', ()=>{ renderEvents(); });
+    if(!sessionStorage.getItem('gse_csrf')) sessionStorage.setItem('gse_csrf', Math.random().toString(36).slice(2));
+  })();
+
+  // search + sort listeners
+  document.getElementById('searchInput').addEventListener('input', (e)=> renderEvents(e.target.value, document.getElementById('sortSelect').value));
+  document.getElementById('sortSelect').addEventListener('change', (e)=> renderEvents(document.getElementById('searchInput').value, e.target.value));
+
+  // ---------------------------
+  // SERVICE VERSES (random)
+  // ---------------------------
+  (function setupServiceVerses(){
+    const verses = [
+      "كُلُّ مَا تَجِدُهُ يَدُكَ لِتَعْمَلَهُ فَاعْمَلْهُ بِقُوَّتِكَ",
+      "مَغْبُوطٌ هُوَ الْعَطَاءُ أَكْثَرُ مِنَ الْأَخْذِ",
+      "لِتَضِئ أَعْمَالُكُمْ قُدَّامَ النَّاسِ",
+      "اثْبُتُوا رَاسِخِينَ غَيْرَ مُتَزَعْزِعِينَ فِي الْخِدْمَةِ",
+      "مَا تَفْعَلُوهُ فَاعْمَلُوهُ مِنْ قُلُوبِكُمْ كَلِلَّهِ",
+      "الخدمة نورٌ يضيء القلوب ويجمع الناس على المحبة.",
+      "اعمل بخدمةٍ دون انتظار مقابل، فالعطاء يثمر بركة.",
+      "في الخدمة نصبح يدًا واحدة في بناء مجتمعٍ أقوى.",
+      "كل عمل صغير في الخدمة يُحسب عند المحبة والوفاء."
+    ];
+    window.addEventListener('load', ()=> {
+      const el = document.getElementById('serviceVerse');
+      if(!el) return;
+      el.textContent = verses[Math.floor(Math.random()*verses.length)];
+    });
+  })();
+
+  </script>
+
+
+</body>
+</html>
